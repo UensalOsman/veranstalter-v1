@@ -1,0 +1,126 @@
+# Copyright (C) 2021 - present Juergen Zimmermann, Hochschule Karlsruhe
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <http://www.gnu.org/licenses/>.
+
+# Description in Markdown-Syntax
+
+schema {
+    query: Query
+    mutation: Mutation
+}
+
+"Suche nach Veranstalterdaten"
+type Query {
+    "Suche Veranstalterdaten anhand der ID"
+    veranstalter(id: ID!): Veranstalter
+
+    "Suche Veranstalterdaten anhand des Nachnamens oder der E-Mail-Adresse"
+    veranstaltern(input: Suchkriterien): [Veranstalter!]
+}
+
+type Mutation {
+    "Einen neuen Veranstalterdatensatz anlegen"
+    create(input: VeranstalterInput!): CreatePayload
+}
+
+# https://spec.graphql.org/draft/#sec-Types
+# https://www.graphql-scalars.dev/docs/scalars/email-address
+# https://www.graphql-scalars.dev/docs/scalars/local-date
+# https://www.graphql-scalars.dev/docs/scalars/currency
+# enum als String, damit toSting() vom Enum-Wert aufgerufen wird
+"Eigenschaften eines Veranstalter-Datensatzes mit untergeordneten Eigenschaften"
+type Veranstalter {
+    id: ID!
+    version: Int!
+    name: String!
+    email: String!
+    geburtsdatum: String
+    website: String
+    telefon: String
+    standort: Standort!
+    interessen: [String!]
+    Teilnehmern(first: Int): [Teilnehmer!]
+    username: String!
+}
+
+type Standort {
+    id: ID!
+    beschreibung: String!
+    plz: String!
+    ort: String!
+    strasse: String!
+
+}
+
+# https://www.graphql-scalars.dev/docs/scalars/currency
+"Daten zu einem Teilnehmer"
+type Teilnehmer {
+
+    id: ID!
+    vorname: String!
+    nachname: String!
+    tickets: String!
+    teilnehmerType: String!
+}
+
+# https://spec.graphql.org/draft/#sec-Input-Objects
+"Suchkriterien für die Query 'Veranstalter'"
+input Suchkriterien {
+    nachname: String
+    email: String
+}
+
+input VeranstalterInput {
+    name: String!
+    email: String!
+    geburtsdatum: String
+    website: String
+    telefon: String
+    Standort: StandortInput!
+    teilnehmern: [TeilnehmerInput!]
+    interessen: [String!]
+    username: String!
+    password: String!
+
+}
+
+enum TicketType {
+    VIP
+    NORMAL
+}
+
+enum TeilnehmerType {
+    VORTRAGSHALTER
+    ZUHOERER
+    PRESSE
+}
+
+input TeilnehmerInput {
+    vorname: String!
+    nachname: String!
+    tickets: String!
+    teilnehmerType: String!
+}
+
+input StandortInput {
+    id: ID!
+    beschreibung: String!
+    plz: String!
+    ort: String!
+    strasse: String!
+}
+
+type CreatePayload {
+    id: String!
+}

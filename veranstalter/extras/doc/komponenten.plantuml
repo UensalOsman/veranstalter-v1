@@ -1,0 +1,55 @@
+@startuml Komponenten
+
+package com.acme.veranstalter #DDDDDD {
+    package rest <<boundary>> #FFFFFF {
+        [@RestController\nVeranstalterGetController] as VeranstalterGetController
+        [@Controller\nVeranstalterWriteController] as VeranstalterWriteController
+    }
+
+    package service <<control>> #FFFFFF {
+        [@Service\nVeranstalterReadService] as VeranstalterReadService
+        [@Service\nVeranstalterWriteService] as VeranstalterWriteService
+    }
+
+    package repository <<control>> #FFFFFF {
+        [VeranstalterRepository]
+    }
+
+    package entity <<entity>> #FFFFFF {
+        [Veranstalter]
+    }
+}
+
+cloud {
+    [Spring Data]
+}
+
+database "veranstalter (PostgreSQL)" {
+    [Tabelle veranstalter]
+    [Tabelle teilnehmer]
+    [Tabelle standort]
+
+    [Tabelle veranstalter] -[hidden]-> [Tabelle teilnehmer]
+    [Tabelle teilnehmer] -[hidden]-> [Tabelle standort]
+}
+
+RESTClient ~~> [VeranstalterGetController]
+RESTClient ~~> [VeranstalterWriteController]
+
+[VeranstalterGetController] --> [VeranstalterReadService]
+[VeranstalterWriteController] --> [VeranstalterWriteService]
+[VeranstalterReadService] --> [VeranstalterRepository]
+[VeranstalterWriteService] --> [VeranstalterRepository]
+
+[VeranstalterGetController] .left.> [Veranstalter]
+[VeranstalterWriteController] ..> [Veranstalter]
+[VeranstalterReadService] .left.> [Veranstalter]
+[VeranstalterWriteService] ..> [Veranstalter]
+[VeranstalterRepository] ..> [Veranstalter]
+
+[VeranstalterRepository] ~right~> [Spring Data]
+[Spring Data] ~right~> [Tabelle veranstalter]
+[Spring Data] ~~> [Tabelle teilnehmer]
+[Spring Data] ~~> [Tabelle standort]
+
+@enduml

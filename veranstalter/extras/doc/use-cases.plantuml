@@ -1,0 +1,18 @@
+@startuml Use Cases
+
+left to right direction
+
+actor Teilnehmer
+actor Veranstalter
+actor Admin
+
+rectangle veranstalter {
+    Teilnehmer --> (registrieren)
+    Teilnehmer --> (Veranstalter suchen)
+    Veranstalter --> (Veranstalter ändern)
+    Admin --> (Veranstalter suchen)
+    Admin --> (Veranstalter ändern)
+    Admin --> (Veranstalter löschen)
+
+}
+@enduml

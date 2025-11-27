@@ -1,0 +1,67 @@
+@startuml VeranstalterWriteService
+
+skinparam classAttributeIconSize 0
+
+package java.util {
+    class UUID
+}
+
+package org.springframework {
+    package stereotype {
+        interface Service
+    }
+
+    package transaction.annotation {
+        interface Transactional
+    }
+
+    package security.core.userdetails {
+        interface UserDetails
+    }
+
+    UUID .right[hidden].> UserDetails
+}
+
+package com.acme.veranstalter {
+    package security {
+        class CustomUserDetailsService << control >> << @Service >>
+    }
+
+    package mail  {
+        class Mailer << control >> << @Service >>
+
+        CustomUserDetailsService .right[hidden].> Mailer
+    }
+
+    package entity {
+        class Veranstalter << entity >>
+        Veranstalter .up[hidden].> UUID
+        Veranstalter .up[hidden].> UserDetails
+    }
+
+    package repository {
+        interface VeranstalterRepository << control >>
+    }
+
+    package service #DDDDDD {
+        class VeranstalterWriteService << control >> << @Service >> {
+            + create(veranstalter: Veranstalter, user: UserDetails): Veranstalter
+            + update(veranstalter: Veranstalter, id: UUID, version: String): Veranstalter
+            + deleteById(id: UUID)
+        }
+
+        VeranstalterWriteService o--> "1" VeranstalterRepository : repo
+        VeranstalterWriteService o--> "1" CustomUserDetailsService : userService
+        VeranstalterWriteService o--> "1" Mailer : mailer
+
+        VeranstalterWriteService .right.> Veranstalter
+        VeranstalterWriteService .up.> UUID
+        VeranstalterWriteService .up.> UserDetails
+        VeranstalterWriteService .up.> Service
+        VeranstalterWriteService .up.> Transactional
+    }
+}
+
+hide empty members
+
+@enduml

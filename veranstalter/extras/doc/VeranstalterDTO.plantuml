@@ -1,0 +1,48 @@
+@startuml VeranstalterUserModel
+
+skinparam classAttributeIconSize 0
+
+package java {
+    package util {
+        interface List<T>
+    }
+
+    package time {
+        class LocalDate
+    }
+}
+
+package com.acme.veranstalter {
+    package entity {
+        class Standort
+        class Teilnehmer
+        enum TeilnehmerType
+        enum TicketType
+    }
+
+    package rest #DDDDDD {
+        class VeranstalterDTO << entity >> {
+            readonly name : String
+            readonly email : String
+            readonly telefon : String
+            readonly website : String
+            readonly geburtsdatum : LocalDate
+            readonly teilnehmerType : TeilnehmerType
+            readonly ticketType : TicketType
+            readonly standort : StandortDTO
+            readonly teilnehmer : List<TeilnehmerDTO>
+            readonly teilnehmerTypes : List<TeilnehmerType>
+        }
+
+        VeranstalterDTO "1"--> "*" Teilnehmer : teilnehmer
+        VeranstalterDTO "1"--> "1" Standort : standort
+        VeranstalterDTO ..> TeilnehmerType
+        VeranstalterDTO ..> TicketType
+        VeranstalterDTO .right.> List
+        VeranstalterDTO .right.> LocalDate
+    }
+}
+
+hide empty members
+
+@enduml

@@ -1,0 +1,60 @@
+@startuml VeranstalterService
+
+skinparam classAttributeIconSize 0
+
+package java.util {
+    interface List<T>
+    interface Map<K, V>
+    class UUID
+}
+
+package org.springframework {
+    package stereotype {
+        interface Service
+    }
+
+    package transaction.annotation {
+        interface Transactional
+    }
+
+    package security.core.userdetails {
+        interface UserDetails
+    }
+
+    List .right[hidden].> UserDetails
+}
+
+package com.acme.veranstalter {
+    package entity {
+        class Veranstalter << entity >>
+
+        Veranstalter .up[hidden].> UUID
+        Veranstalter .up[hidden].> UserDetails
+        Veranstalter .up[hidden].> Service
+        Veranstalter .up[hidden].> Transactional
+    }
+
+    package repository {
+        interface VeranstalterRepository << control >>
+    }
+
+    package service #DDDDDD {
+        class VeranstalterReadService << control >> << @Service >> {
+            + findById(id: UUID, user: UserDetails): Veranstalter
+            + find(suchkriterien: Map<String, List<String>>): List<Veranstalter>
+        }
+
+        VeranstalterReadService o--> "1" VeranstalterRepository : repo
+        VeranstalterReadService .up.> Veranstalter
+        VeranstalterReadService .up.> UUID
+        VeranstalterReadService .up.> List
+        VeranstalterReadService .up.> Map
+        VeranstalterReadService .up.> Service
+        VeranstalterReadService ..> Transactional
+        VeranstalterReadService ..> UserDetails
+    }
+}
+
+hide empty members
+
+@enduml

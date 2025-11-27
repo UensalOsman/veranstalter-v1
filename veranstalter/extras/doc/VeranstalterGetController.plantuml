@@ -1,0 +1,96 @@
+@startuml VeranstalterHandler
+
+skinparam classAttributeIconSize 0
+
+package jakarta.servlet.http {
+    class HttpServletRequest
+}
+
+package org.springframework {
+    package web.bind.annotation {
+        interface "@RestController" as RestController
+        interface "@RequestMapping" as RequestMapping
+        interface "@PathVariable" as PathVariable
+        interface "@RequestParam" as RequestParam
+        interface "@ExceptionHandler" as ExceptionHandler
+        interface "@ResponseStatus" as ResponseStatus
+
+        RequestMapping .left[hidden].> RestController
+    }
+
+    package data.web {
+        class PagedModel
+    }
+
+    package http {
+        class ResponseEntity<T>
+    }
+
+    package security.core {
+        class Authentication
+    }
+
+    package util {
+        class MultiValueMap<K,V>
+    }
+}
+
+package java.util {
+    class UUID
+
+    UUID .up[hidden].> HttpServletRequest
+}
+
+package com.acme.veranstalter {
+    package entity {
+        class Veranstalter << entity >>
+    }
+
+    package service {
+        class VeranstalterReadService << control >> << @Service >>
+        class NotFoundException
+        class AccessForbiddenException
+
+        VeranstalterReadService .right[hidden].> NotFoundException
+        NotFoundException .right[hidden].> AccessForbiddenException
+    }
+
+    package rest #DDDDDD {
+        class VeranstalterGetController << boundary >> << @RestController >> << @RequestMapping >> {
+            + @GetMapping getById(@PathVariable id: UUID, @RequestHeader("If-None-Match") version: String, request:
+             HttpServletRequest, authentication: Authentication): PagedModel<Veranstalter>
+            + @GetMapping get(@RequestParam queryParams: MultiValueMap<String, String>, request: HttpServletRequest)
+        }
+
+        class CommonExceptionHandler << @ControllerAdvice >> {
+            + @ExceptionHandler @ResponseStatus onNotFound(ex: NotFoundException)
+            + @ExceptionHandler @ResponseStatus onAccessForbidden(ex: AccessForbiddenException)
+        }
+
+        VeranstalterGetController o-right-> "1" VeranstalterReadService : service
+        VeranstalterGetController ..> Veranstalter
+        VeranstalterGetController ..> PagedModel
+
+        VeranstalterGetController .right.> HttpServletRequest
+        VeranstalterGetController .up.> MultiValueMap
+        VeranstalterGetController .up.> Authentication
+        VeranstalterGetController .up.> ResponseEntity
+
+        VeranstalterGetController .up.> RestController
+        VeranstalterGetController .up.> RequestMapping
+        VeranstalterGetController .up.> PathVariable
+        VeranstalterGetController .up.> RequestParam
+
+        CommonExceptionHandler .up.> ExceptionHandler
+        CommonExceptionHandler .up.> ResponseStatus
+        CommonExceptionHandler ..> NotFoundException
+        CommonExceptionHandler ..> AccessForbiddenException
+        CommonExceptionHandler .[hidden].> Veranstalter
+
+        VeranstalterGetController .right.> UUID
+    }
+}
+
+hide empty members
+
+@enduml

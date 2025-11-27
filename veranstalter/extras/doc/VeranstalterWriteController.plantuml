@@ -1,0 +1,125 @@
+@startuml VeranstalterHandler
+
+skinparam classAttributeIconSize 0
+
+package jakarta.servlet.http {
+    class HttpServletRequest
+}
+
+package org.springframework {
+    package stereotype {
+        interface "@Controller" as Controller
+    }
+
+    package web.bind.annotation {
+        interface "@RequestMapping" as RequestMapping
+        interface "@PathVariable" as PathVariable
+        interface "@RequestBody" as RequestBody
+        interface "@ExceptionHandler" as ExceptionHandler
+
+        RequestBody .left[hidden].> Controller
+        ExceptionHandler .left[hidden].> Controller
+    }
+
+    package http {
+        class ResponseEntity<T>
+        class ProblemDetail
+
+        package converter {
+            class HttpMessageNotReadableException
+        }
+
+        ResponseEntity .[hidden].> ProblemDetail
+        ResponseEntity .left[hidden].> Controller
+        ProblemDetail .[hidden].> HttpMessageNotReadableException
+    }
+
+    package security.core {
+        class Authentication
+
+        ProblemDetail .right[hidden].> Authentication
+    }
+}
+
+package java.util {
+    interface Collection<T>
+    class UUID
+    class Optional<T>
+
+    Collection .[hidden].> Optional
+    Optional .[hidden].> UUID
+    HttpServletRequest .up[hidden].> UUID
+}
+
+package com.acme.veranstalter {
+    package service {
+        class VeranstalterWriteService << control >> << @Service >>
+
+        class ConstraintViolationsException
+        class EmailExistsException
+        class VersionOutdatedException
+    }
+
+    package security {
+        class UsernameExistsException
+        class PasswordInvalidException
+    }
+
+    package rest #DDDDDD {
+        class VeranstalterDTO <<entity>>
+        VeranstalterDTO .[hidden].> UUID
+        VeranstalterDTO .[hidden].> VeranstalterWriteService
+
+        class VersionInvalidException
+
+        class VeranstalterWriteController << boundary >> << @Controller >> << @RequestMapping >> {
+            + @PostMapping post(@RequestBody veranstalterDTO: VeranstalterDTO, request: HttpServletRequest):
+            ResponseEntity<ProblemDetail>
+            + @PutMapping put(@PathVariable id: UUID, @RequestBody veranstalterDTO: VeranstalterDTO,
+            @RequestHeader("If-Match") version: Optional<String>, request: HttpServletRequest): ResponseEntity<Void>
+            + @DeleteMapping deleteById(@PathVariable id: UUID)
+            + @ExceptionHandler onConstraintViolations(ex: ConstraintViolationsException, req: HttpServletRequest):
+             ResponseEntity<ProblemDetail>
+            + @ExceptionHandler onEmailExists(ex: EmailExistsException, req: HttpServletRequest):
+            ResponseEntity<ProblemDetail>
+            + @ExceptionHandler onVersionOutdated(ex: VersionOutdatedException, req: HttpServletRequest):
+             ResponseEntity<ProblemDetail>
+            + @ExceptionHandler onUsernameExists(ex: UsernameExistsException, req: HttpServletRequest):
+            ResponseEntity<ProblemDetail>
+            + @ExceptionHandler onPasswordInvalid(ex: PasswordInvalidException, req: HttpServletRequest):
+             ResponseEntity<ProblemDetail>
+            + @ExceptionHandler onMessageNotReadable(ex: HttpMessageNotReadableException, req: HttpServletRequest):
+             ResponseEntity<ProblemDetail>
+        }
+
+        VeranstalterWriteController o-right-> "1" VeranstalterWriteService
+        VeranstalterWriteController ..> VeranstalterDTO
+        VeranstalterWriteController .up.> UUID
+        VeranstalterWriteController .up.> Optional
+        VeranstalterWriteController .up.> Collection
+        VeranstalterWriteController ..> ConstraintViolationsException
+        VeranstalterWriteController ..> EmailExistsException
+        VeranstalterWriteController ..> VersionOutdatedException
+        VeranstalterWriteController ..> UsernameExistsException
+        VeranstalterWriteController ..> PasswordInvalidException
+        VeranstalterWriteController .up.> HttpMessageNotReadableException
+        VeranstalterWriteController ..> VersionInvalidException
+
+        VeranstalterWriteController .up.> HttpServletRequest
+        VeranstalterWriteController .up.> ResponseEntity
+        VeranstalterWriteController .up.> Authentication
+        VeranstalterWriteController .up.> ProblemDetail
+
+        VeranstalterWriteController .up.> Controller
+        VeranstalterWriteController .up.> RequestMapping
+        VeranstalterWriteController .up.> PathVariable
+        VeranstalterWriteController .up.> RequestBody
+        VeranstalterWriteController .up.> ExceptionHandler
+
+        VeranstalterDTO .[hidden].> UsernameExistsException
+    }
+}
+
+hide empty members
+
+@enduml

@@ -1,0 +1,86 @@
+@startuml Veranstalter
+
+skinparam classAttributeIconSize 0
+
+package java {
+    package util {
+        class UUID
+        interface List<T>
+    }
+
+    package time {
+        class LocalDate
+    }
+}
+
+package jakarta.persistence {
+    interface "@Entity" as Entity
+    interface "@Table" as Table
+}
+
+package com.acme.veranstalter {
+    package entity #DDDDDD {
+
+        class Teilnehmer << entity >> {
+            @Id
+            @GeneratedValue
+            id : UUID
+            vorname : String
+            nachname : String
+            ticket : TicketType
+            typ : TeilnehmerType
+        }
+        Teilnehmer ..> UUID
+
+        class Standort << entity >> {
+            @Id
+            @GeneratedValue
+            id : UUID
+            ort : String
+            strasse : String
+            plz : String
+        }
+        Standort ..> UUID
+
+        enum TicketType {
+            VIP
+            NORMAL
+        }
+
+        enum TeilnehmerType {
+            VORTRAGSHALTER
+            ZUHOERER
+            PRESSE
+        }
+
+        class Veranstalter << entity >> << @Entity >> << @Table >> {
+            @Id
+            @GeneratedValue
+            id : UUID
+            name : String
+            email : String
+            telefon : String
+            website : String
+            geburtsdatum : LocalDate
+          }
+
+        Veranstalter *--> "0..*" Teilnehmer : @OneToMany(cascade = [...])\n@JoinColumn(...) \nteilnehmer
+        Veranstalter *--> "1" Standort : @OneToOne(cascade = [...])\n@JoinColumn(...) \nstandort
+
+        Veranstalter .up.> TicketType
+        Veranstalter .up.> TeilnehmerType
+
+        Veranstalter .right.> UUID
+        Veranstalter .right.> LocalDate
+        Veranstalter .right.> List
+        Veranstalter .right.> Entity
+        Veranstalter .right.> Table
+
+        Teilnehmer ..> TicketType
+        Teilnehmer ..> TeilnehmerType
+    }
+}
+
+hide empty members
+
+@enduml

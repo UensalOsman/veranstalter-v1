@@ -1,0 +1,43 @@
+#file: noinspection KubernetesUnknownValues
+  # Copyright (C) 2024 - present Juergen Zimmermann, Hochschule Karlsruhe
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+# "." am Anfang bezeichnet den Top-Level Namensraum bei Helm
+
+apiVersion: v1
+# https://kubernetes.io/docs/concepts/configuration/configmap
+kind: ConfigMap
+metadata:
+  name: {{ include "keycloak.fullname" . }}
+data:
+  # Key-Value-Paare (hier: fuer die Umgebungsvariable)
+  TZ: Europe/Berlin
+  KEYCLOAK_ADMIN: admin
+  KEYCLOAK_ADMIN_PASSWORD: p
+  # https://www.keycloak.org/server/hostname
+  KC_HOSTNAME: kubernetes.docker.internal
+  # https://infinispan.org/docs/dev/titles/embedding/embedding.html#kubernetes
+  jgroups.dns.query: keycloak
+  # https://www.keycloak.org/server/all-config#category-http
+  KC_HTTP_ENABLED: "true"
+  #KC_HTTPS_CERTIFICATE_FILE: /opt/keycloak/conf/certificate.crt
+  #KC_HTTPS_CERTIFICATE_KEY_FILE: /opt/keycloak/conf/key.pem
+  KC_HEALTH_ENABLED: "true"
+  KC_METRICS_ENABLED: "true"
+  # https://www.keycloak.org/server/all-config#category-logging
+  # /opt/keycloak/data/log/keycloak.log
+  KC_LOG: console,file
+  # https://www.keycloak.org/server/logging#_colors
+  KC_LOG_CONSOLE_COLOR: "true"

@@ -1,0 +1,15 @@
+@startuml Sequenzdiagramm
+
+actor Admin
+
+boundary VeranstalterGetController
+control VeranstalterReadService
+control VeranstalterRepository
+database veranstalter
+
+Admin -> VeranstalterGetController : GET / getById()
+VeranstalterGetController -> VeranstalterReadService: findById()
+VeranstalterReadService -> VeranstalterRepository: findById()
+VeranstalterRepository -> veranstalter: [Spring Data JPA]
+
+@enduml

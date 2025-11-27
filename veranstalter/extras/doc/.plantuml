@@ -1,0 +1,42 @@
+@startuml ER Diagramm
+
+hide circle
+skinparam linetype ortho
+
+entity "Standort" {
+  * id : UUID <<generated>>
+  --
+  * beschreibung : text
+  * ort : text
+  * strasse : text
+  * plz : text
+}
+
+entity "Veranstalter" {
+  * id : UUID <<generated>>
+  --
+  * name : text
+  * email : text <<unique>>
+  * geburtsdatum: date
+  * telefon : text
+  * website : text
+  * **standort_id** : UUID <<FK>>
+  * erzeugt : timestamp
+  * aktualisiert : timestamp
+}
+
+entity "Teilnehmer" {
+  * id : UUID <<generated>>
+  --
+  * vorname : text
+  * nachname : text
+  * tickets : TicketType
+  * teilnehmerType : TeilnehmerType
+  * **veranstalter_id** : UUID <<FK>>
+}
+
+Veranstalter ||.left.|| Standort
+Veranstalter ||.right.o{ Teilnehmer
+
+
+@enduml
